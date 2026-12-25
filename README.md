@@ -2,6 +2,8 @@
 
 What's on live TV right now, limited to the things you like.
 
+![Liking two shows and a genre, then seeing only those under For you](docs/demo.gif)
+
 It reads a TV guide in the standard XMLTV format, so it works with
 [Dispatcharr](https://github.com/Dispatcharr/Dispatcharr) or anything else that produces one.
 It only reads from your guide source and never changes it.
@@ -11,6 +13,14 @@ It only reads from your guide source and never changes it.
 - **My likes**: shows, keywords, genres, channel groups and channels to like or hide.
 - **`/widget`**: a compact list to embed in a dashboard.
 - **`/mcp`**: MCP tools, so you can ask an assistant what's on or tell it what you like.
+
+| For you | Browse |
+| --- | --- |
+| ![For you: what's on now that matches your likes](docs/for-you.png) | ![Browse: the whole guide with search and filters](docs/browse.png) |
+| **My likes** | **On a phone** |
+| ![My likes: shows, keywords, genres and channel groups](docs/my-likes.png) | <img src="docs/phone.png" alt="For you on a phone" width="260"> |
+
+The shows and artwork in these pictures are made up.
 
 ## Run it
 
@@ -51,6 +61,8 @@ or put it behind a proxy that handles sign-in.
 If the guide source goes down, the last good copy stays in use, including after a restart.
 
 ## Dashboards
+
+<img src="docs/widget.png" alt="The widget: five programmes with the time left on each" width="420">
 
 Embed `http://<host>:8095/widget` in an iframe (Homarr, Home Assistant and similar).
 `/widget?limit=4` changes the number of rows. A dashboard served over HTTPS can only embed it over
