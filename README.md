@@ -10,6 +10,7 @@ It only reads from your guide source and never changes it.
 - **Browse**: the whole guide, searchable, with ♥ and ✕ on every show.
 - **My likes**: shows, keywords, genres, channel groups and channels to like or hide.
 - **`/widget`**: a compact list to embed in a dashboard.
+- **`/mcp`**: MCP tools, so you can ask an assistant what's on or tell it what you like.
 
 ## Run it
 
@@ -30,6 +31,9 @@ WHATSON_XMLTV_URL=http://dispatcharr.local:9191/output/epg uv run whats-on
 | `WHATSON_M3U_URL` | none | Matching playlist. Adds channel groups and the Watch button |
 | `WHATSON_REFRESH_MINUTES` | `60` | How often to fetch the guide |
 | `WHATSON_DATA_DIR` | `data` | Your likes (`flags.json`) and the last good guide |
+| `WHATSON_MCP_TOKEN` | none | Turns on `/mcp` and is the bearer token it asks for |
+| `WHATSON_MCP_ACCESS_TEAM`, `WHATSON_MCP_ACCESS_AUD` | none | Accept Cloudflare Access logins on `/mcp` |
+| `TZ` | `UTC` in Compose | Time zone for the times the MCP tools report |
 | `WHATSON_HOST`, `WHATSON_PORT` | `127.0.0.1`, `8095` | Listening address outside Docker |
 | `WHATSON_BIND`, `WHATSON_PORT` | `127.0.0.1`, `8095` | Published address with Docker Compose |
 
@@ -51,6 +55,29 @@ If the guide source goes down, the last good copy stays in use, including after 
 Embed `http://<host>:8095/widget` in an iframe (Homarr, Home Assistant and similar).
 `/widget?limit=4` changes the number of rows. A dashboard served over HTTPS can only embed it over
 HTTPS. For anything custom, use `/api/picks`; the API is described at `/docs`.
+
+## Talk to it (MCP)
+
+Set `WHATSON_MCP_TOKEN` (`openssl rand -hex 32`) and restart. For Claude Code:
+
+```sh
+claude mcp add --transport http whats-on http://localhost:8095/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+| Tool | |
+| --- | --- |
+| `whats_on` | What's on now and later that you like |
+| `search_guide` | Search the whole guide |
+| `list_likes`, `change_likes` | See, like, hide or clear shows, keywords, genres, groups and channels |
+| `list_choices` | Titles, genres, groups and channels there are to like |
+| `get_stream` | A channel's stream address, for a player on your network |
+| `refresh_guide` | Fetch the guide now |
+
+Cloud assistants need a public HTTPS address and a login. One way is a Cloudflare Tunnel that
+exposes only `/mcp`, behind a Cloudflare Access application with managed OAuth. Set
+`WHATSON_MCP_ACCESS_TEAM` (`<team>.cloudflareaccess.com`) and `WHATSON_MCP_ACCESS_AUD` (the
+application's audience tag) so the app checks each login itself. Don't expose the rest of the app.
 
 ## Development
 

@@ -1,6 +1,6 @@
 import asyncio
 import time
-from contextlib import asynccontextmanager, suppress
+from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
@@ -9,12 +9,16 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, StringConstraints
+from starlette.routing import Route
 
 from .config import Config
 from .flags import Flags, Kind, Verdict
+from .gate import Gate
 from .picks import Pick, browse, choose, facets
 from .source import Source
+from .tools import build
 
 STATIC = Path(__file__).parent / "static"
 FlagValue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -30,14 +34,19 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
     source = Source(config, transport)
     flags = Flags.load(config.data_dir / "flags.json")
 
+    mcp = build(source, flags) if config.mcp_enabled else None
+
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        source.load_saved()
-        task = asyncio.create_task(source.run())
-        yield
-        task.cancel()
-        with suppress(asyncio.CancelledError):
-            await task
+        async with AsyncExitStack() as stack:
+            if mcp:
+                await stack.enter_async_context(mcp.session_manager.run())
+            source.load_saved()
+            task = asyncio.create_task(source.run())
+            yield
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
     app = FastAPI(title="What's On", lifespan=lifespan)
 
@@ -140,6 +149,14 @@ def create_app(config: Config, transport: httpx.AsyncBaseTransport | None = None
     @app.get("/widget", include_in_schema=False)
     def widget():
         return FileResponse(STATIC / "widget.html")
+
+    if mcp:
+        # Every request needs a credential, which a DNS rebinding page can't supply.
+        security = TransportSecuritySettings(enable_dns_rebinding_protection=False)
+        mcp_app = mcp.streamable_http_app(
+            stateless_http=True, json_response=True, transport_security=security
+        )
+        app.router.routes.append(Route("/mcp", Gate(mcp_app, config)))
 
     app.mount("/", StaticFiles(directory=STATIC, html=True))
     return app
