@@ -1,0 +1,16 @@
+services:
+  whats-on:
+    build: .
+    image: whats-on:local
+    restart: unless-stopped
+    environment:
+      WHATSON_XMLTV_URL: ${WHATSON_XMLTV_URL:?set it in .env}
+      WHATSON_M3U_URL: ${WHATSON_M3U_URL:-}
+      WHATSON_REFRESH_MINUTES: ${WHATSON_REFRESH_MINUTES:-60}
+    ports:
+      - "${WHATSON_BIND:-127.0.0.1}:${WHATSON_PORT:-8095}:8095"
+    volumes:
+      - data:/data
+
+volumes:
+  data:
