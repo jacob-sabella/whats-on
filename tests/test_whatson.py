@@ -137,6 +137,13 @@ def test_browse_and_facets():
     assert [f["value"] for f in facets(everything)["category"]] == ["Comedy"]
 
 
+def test_also_on_leaves_out_other_airing_times():
+    later = guide(show("Cheers"), show("Cheers", 5, channel=NEWS))
+    assert browse(later, NOW)[0].also_on == []
+    together = guide(show("Cheers"), show("Cheers", 0.25, channel=NEWS))
+    assert browse(together, NOW)[0].also_on == ["News TV"]
+
+
 def xmltv(title, start, stop):
     def stamp(t):
         return datetime.fromtimestamp(t, UTC).strftime("%Y%m%d%H%M%S +0000")

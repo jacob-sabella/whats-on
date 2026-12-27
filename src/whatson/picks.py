@@ -24,14 +24,15 @@ class Picks:
 
 
 def collapse(picks: list[Pick]) -> list[Pick]:
-    """One entry per title; the first one given wins."""
+    """One entry per title; the first one given wins. Only overlapping airings are "also on"."""
     kept: dict[str, Pick] = {}
     for pick in picks:
         first = kept.setdefault(pick.programme.key, pick)
-        name = pick.programme.channel.name
-        if first is not pick and name != first.programme.channel.name:
-            if name not in first.also_on:
-                first.also_on.append(name)
+        shown, other = first.programme, pick.programme
+        name = other.channel.name
+        overlaps = other.start < shown.stop and shown.start < other.stop
+        if overlaps and name != shown.channel.name and name not in first.also_on:
+            first.also_on.append(name)
     return list(kept.values())
 
 
