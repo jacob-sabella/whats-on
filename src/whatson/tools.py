@@ -109,7 +109,11 @@ def build(source: Source, flags: Flags) -> MCPServer:
         on_now: bool = False,
         limit: Annotated[int, Field(ge=1, le=100)] = 20,
     ) -> dict[str, object]:
-        """Search the whole guide, liked or not. Each title is listed once, soonest first."""
+        """Search the whole guide, liked or not. Each title is listed once.
+
+        Spelling doesn't have to be exact. The best matches come first; without a query, the
+        soonest do.
+        """
         found = browse(
             source.guide,
             int(time.time()),

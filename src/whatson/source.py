@@ -74,7 +74,9 @@ class Source:
 
     @staticmethod
     def _parse(xmltv: bytes, m3u: str) -> Guide:
-        return parse_guide(xmltv, parse_m3u(m3u))
+        guide = parse_guide(xmltv, parse_m3u(m3u))
+        _ = guide.index  # built here, so the first search doesn't wait for it
+        return guide
 
     @staticmethod
     def _save(path: Path, content: bytes) -> None:

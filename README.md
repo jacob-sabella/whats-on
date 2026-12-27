@@ -9,7 +9,8 @@ It reads a TV guide in the standard XMLTV format, so it works with
 It only reads from your guide source and never changes it.
 
 - **For you**: what's on now and later that matches your likes. Empty until you like something.
-- **Browse**: the whole guide, searchable, with ♥ and ✕ on every show.
+- **Browse**: the whole guide, with ♥ and ✕ on every show. The search is fuzzy: "law and order"
+  finds "Law & Order", and typos, initials and missing letters are fine.
 - **My likes**: shows, keywords, genres, channel groups and channels to like or hide.
 - **`/widget`**: a compact list to embed in a dashboard.
 - **`/mcp`**: MCP tools, so you can ask an assistant what's on or tell it what you like.
@@ -80,7 +81,7 @@ claude mcp add --transport http whats-on http://localhost:8095/mcp \
 | Tool | |
 | --- | --- |
 | `whats_on` | What's on now and later that you like |
-| `search_guide` | Search the whole guide |
+| `search_guide` | Fuzzy search of the whole guide |
 | `list_likes`, `change_likes` | See, like, hide or clear shows, keywords, genres, groups and channels |
 | `list_choices` | Titles, genres, groups and channels there are to like |
 | `get_stream` | A channel's stream address, for a player on your network |

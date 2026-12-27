@@ -7,6 +7,9 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from functools import cached_property
+
+from .search import Index
 
 DEFAULT_LENGTH = 30 * 60
 
@@ -51,6 +54,10 @@ class Guide:
     @property
     def ends(self) -> int:
         return max((p.stop for p in self.programmes), default=0)
+
+    @cached_property
+    def index(self) -> Index:
+        return Index(self.programmes)
 
 
 def parse_time(value: str) -> int:

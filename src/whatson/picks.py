@@ -84,8 +84,7 @@ def browse(
     group: str = "",
     only_now: bool = False,
 ) -> list[Pick]:
-    """Everything that matches the filters, liked or not."""
-    words = normalise(query).split()
+    """Everything that matches the filters, liked or not. A query puts the best matches first."""
     category, group = normalise(category), normalise(group)
     found = []
     for programme in guide.programmes:
@@ -95,13 +94,10 @@ def browse(
             continue
         if category and category not in map(normalise, programme.categories):
             continue
-        if words:
-            fields = (programme.title, programme.subtitle, programme.channel.name)
-            text = normalise(" ".join(fields))
-            if not all(word in text for word in words):
-                continue
-        found.append(Pick(programme))
-    return collapse(found)
+        found.append(programme)
+    if query.strip():
+        found = guide.index.search(query, found)
+    return collapse([Pick(programme) for programme in found])
 
 
 def facets(guide: Guide) -> dict[str, list[dict[str, object]]]:
