@@ -6,7 +6,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src src
 RUN uv sync --locked --no-dev --no-editable
 
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 RUN useradd --uid 1000 app && install -d -o app /data
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH WHATSON_HOST=0.0.0.0 WHATSON_DATA_DIR=/data
